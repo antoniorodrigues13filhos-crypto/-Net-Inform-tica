@@ -878,6 +878,74 @@ button, input {
   perspective: 1200px;
 }
 
+.catalog-pagination {
+  max-width: 1240px;
+  margin: 42px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.catalog-pagination[hidden] {
+  display: none;
+}
+
+.page-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.page-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--mute);
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(250, 232, 180, .18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all .25s var(--apple-ease);
+}
+
+.page-btn:hover:not(:disabled) {
+  color: var(--ivory);
+  border-color: rgba(250, 232, 180, .5);
+  background: rgba(250, 232, 180, .08);
+  transform: translateY(-1px);
+}
+
+.page-btn.active {
+  background: var(--gold);
+  color: #231700;
+  font-weight: 700;
+  border-color: transparent;
+  box-shadow: 0 6px 20px -5px rgba(217, 169, 58, .55);
+}
+
+.page-btn:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.page-info {
+  font-size: 12.5px;
+  color: var(--mute);
+  letter-spacing: .04em;
+  text-align: center;
+}
+
 .card {
   --cx: 50%;
   --cy: 0%;
@@ -2140,7 +2208,9 @@ footer .footer-local { font-size: 12.5px; color: #9db0d4; }
         "Fábrica de colchões em Anápolis",
         "Cama Box Baú",
         "Cama Box Acoplado",
+        "Cama Box com Auxiliar",
         "Colchão D33 Casal",
+        "Colchão Confort D33 Misto",
         "Colchão D20 Solteiro",
         "Cabeceiras Estofadas Casal, Queen e King",
         "Colchões sob medida para hotéis e pousadas"
@@ -2174,8 +2244,8 @@ footer .footer-local { font-size: 12.5px; color: #9db0d4; }
         "@type": "OfferCatalog",
         "name": "Catálogo MFC Confort Flex - Direto da Fábrica",
         "itemListElement": [
-          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Fabricação e Venda Direta de Cama Box Baú e Cama Box Acoplado" } },
-          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Fabricação de Colchão D33 Casal Alta Densidade" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Fabricação e Venda Direta de Cama Box Baú, Cama Box Acoplado e Cama Box com Auxiliar" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Fabricação de Colchão D33 Casal e Confort D33 Misto" } },
           { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Fabricação de Colchão D20 Solteiro" } },
           { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Fabricação de Cabeceiras Estofadas Loren, Luna, Maya e Malu" } },
           { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Fabricação de Colchões em Medidas Especiais e Linha Hotelaria" } }
@@ -2199,7 +2269,7 @@ footer .footer-local { font-size: 12.5px; color: #9db0d4; }
           "name": "Quais produtos a MFC Confort Flex fabrica e vende?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "A MFC Confort Flex é fábrica de colchões e estofados (sem vínculo com marcas de calçados). Produzimos cama box baú, cama box acoplado, colchões de espuma certificada D33 e D20, modelos de molas ensacadas e cabeceiras estofadas (Loren, Luna, Maya e Malu) nos tamanhos Casal, Queen e King."
+            "text": "A MFC Confort Flex é fábrica de colchões e estofados (sem vínculo com marcas de calçados). Produzimos cama box baú, cama box acoplado, cama box com auxiliar, colchões de espuma certificada D33, D33 Misto e D20, modelos de molas ensacadas e cabeceiras estofadas (Loren, Luna, Maya e Malu) nos tamanhos Casal, Queen e King."
           }
         },
         {
@@ -2359,8 +2429,8 @@ footer .footer-local { font-size: 12.5px; color: #9db0d4; }
     <p>Clique ou deslize sobre a foto para ampliar em tela cheia. Escolha a medida ideal e fale direto com a fábrica em Anápolis.</p>
   </div>
 
-  <div class="filters">
-    <button type="button" class="filter-btn active" data-filter="all">Todos os produtos (6)</button>
+  <div class="filters" id="catalogFilters">
+    <button type="button" class="filter-btn active" data-filter="all">Todos os produtos (10)</button>
     <button type="button" class="filter-btn" data-filter="camabox">Cama Box Baú &amp; Acoplado</button>
     <button type="button" class="filter-btn" data-filter="molas">Colchões de Mola</button>
     <button type="button" class="filter-btn" data-filter="espuma">Colchões de Espuma</button>
@@ -2368,6 +2438,7 @@ footer .footer-local { font-size: 12.5px; color: #9db0d4; }
   </div>
 
   <div class="grid" id="grid"></div>
+  <nav class="catalog-pagination" id="catalogPagination" aria-label="Paginação do catálogo" hidden></nav>
 </section>
 
 <section class="awakening" id="despertar">
@@ -2428,7 +2499,7 @@ footer .footer-local { font-size: 12.5px; color: #9db0d4; }
       </details>
       <details class="faq-item">
         <summary>Quais produtos a MFC Confort Flex fabrica e vende?</summary>
-        <p>Somos uma <strong>fábrica de colchões, camas box e estofados</strong> (sem vínculo com marcas de calçados). Trabalhamos com <strong>cama box baú</strong>, <strong>cama box acoplado</strong>, <strong>colchão D33 Casal</strong>, <strong>colchão D20 Solteiro</strong>, modelos com <strong>molas ensacadas</strong> e <strong>cabeceiras estofadas</strong> (Loren, Luna, Maya e Malu) nos tamanhos Casal, Queen e King.</p>
+        <p>Somos uma <strong>fábrica de colchões, camas box e estofados</strong> (sem vínculo com marcas de calçados). Trabalhamos com <strong>cama box baú</strong>, <strong>cama box acoplado</strong>, <strong>cama box com auxiliar</strong>, <strong>colchão D33 Casal</strong>, <strong>Confort D33 Misto</strong>, <strong>colchão D20 Solteiro</strong>, modelos com <strong>molas ensacadas</strong> e <strong>cabeceiras estofadas</strong> (Loren, Luna, Maya e Malu) nos tamanhos Casal, Queen e King.</p>
       </details>
       <details class="faq-item">
         <summary>Existe desconto para retirar o colchão ou cama box na fábrica?</summary>
@@ -2620,6 +2691,68 @@ const PRODUCTS = [
     sizes: ["Casal", "Queen", "King"],
     d: "Cabeceira capitonê em tom marrom com visual elegante e aconchegante. O acabamento com botões profundos cria um visual clássico e atemporal para a sua cama.",
     s: [["Estrutura", "Painel Estofado"], ["Revestimento", "Suede Marrom"], ["Design", "Capitonê"], ["Instalação", "Fixação na parede"]]
+  },
+  {
+    n: "Acoplado Confort",
+    tag: "Cama Box Acoplado",
+    cat: "camabox",
+    images: [
+      "Acoplado Confort/melhore_a_qualidade_76d79f3c.webp",
+      "Acoplado Confort/melhore_a_qualidade_a6b1b6e7.webp",
+      "Acoplado Confort/melhore_a_qualidade_f0c2815a.webp",
+      "Acoplado Confort/melhore_a_qualidade_fd72a31a.webp"
+    ],
+    layers: 3,
+    layerNames: ["Acabamento Preto", "Estampa Floral", "Base Integrada"],
+    sizes: ["Solteiro", "Casal", "Queen"],
+    d: "Cama box acoplado com acabamento preto, lateral matelassada e tampo com estampa floral. Praticidade e resistência direto da fábrica.",
+    s: [["Modelo", "Acoplado Confort"], ["Acabamento", "Preto com estampa floral"], ["Estrutura", "Base integrada reforçada"], ["Condição", "Desconto na retirada"]]
+  },
+  {
+    n: "Cama Box Baú",
+    tag: "Espaço Extra",
+    cat: "camabox",
+    images: [
+      "Cama Box Baú/dei_um_zoom_premium_em_99b1125c.webp",
+      "Cama Box Baú/melhore_a_qualidade_e3db33ec.webp",
+      "Cama Box Baú/mude_o_angulo_da_cama_9f72ac83.webp"
+    ],
+    layers: 3,
+    layerNames: ["Abertura Superior", "Pistões Reforçados", "Amplo Baú Interno"],
+    sizes: ["Solteiro", "Casal", "Queen", "King"],
+    d: "Estrutura baú em acabamento preto com abertura superior articulada e amplo espaço interno para organizar roupas de cama e otimizar o quarto.",
+    s: [["Modelo", "Cama Box Baú"], ["Abertura", "Superior com pistões"], ["Acabamento", "Preto com cantoneiras"], ["Armazenamento", "Amplo espaço interno"]]
+  },
+  {
+    n: "Cama Box com Auxiliar",
+    tag: "2 em 1 Retrátil",
+    cat: "camabox",
+    images: [
+      "Cama Box com Auxiliar/Captura_de_tela_2026-12-14_102152.png_6899dc50.webp",
+      "Cama Box com Auxiliar/Captura_de_tela_2026-12-14_102152.png_7fc6d98e.webp",
+      "Cama Box com Auxiliar/mostre_um_agulo_zoom_premium_38528a6d.webp"
+    ],
+    layers: 3,
+    layerNames: ["Auxiliar Retrátil", "Acabamento Preto", "Visual Moderno"],
+    sizes: ["Solteiro"],
+    d: "Cama box com cama auxiliar retrátil e acabamento preto matelassado. Ideal para otimizar espaço em quartos de visitas, infantis ou compactos.",
+    s: [["Modelo", "Box com Cama Auxiliar"], ["Sistema", "Auxiliar retrátil"], ["Acabamento", "Preto matelassado"], ["Ideal para", "Otimização de espaço"]]
+  },
+  {
+    n: "Confort D33 Misto",
+    tag: "Espuma D33 Misto",
+    cat: "espuma",
+    images: [
+      "Confort D33 Misto/melhore_a_qualidade_0cb39e2c.webp",
+      "Confort D33 Misto/melhore_a_qualidade_53136fad.webp",
+      "Confort D33 Misto/melhore_a_qualidade_59b90e89.webp",
+      "Confort D33 Misto/melhore_a_qualidade_d5ff8e6f.webp"
+    ],
+    layers: 3,
+    layerNames: ["Estampa Floral Cinza", "Espuma D33 Misto", "Faixa Lateral Dupla"],
+    sizes: ["Solteiro", "Casal", "Queen"],
+    d: "Colchão de tonalidade cinza com detalhes florais e acabamento lateral contrastante. Conforto equilibrado com ótima resistência para o uso diário.",
+    s: [["Modelo", "Confort D33 Misto"], ["Visual", "Cinza com detalhes florais"], ["Conforto", "Firme e equilibrado"], ["Condição", "Desconto na retirada"]]
   }
 ];
 
@@ -2688,12 +2821,12 @@ const lbNext = document.getElementById("lb-next");
 
 function preloadImage(url) {
   const img = new Image();
-  img.src = url;
+  img.src = encodeURI(url);
 }
 
 function updateLbImg(index) {
   lbCurrentIdx = index;
-  const newSrc = lbImagesArr[lbCurrentIdx];
+  const newSrc = encodeURI(lbImagesArr[lbCurrentIdx]);
   lbImg.src = newSrc;
   if (lbCardImgRef) {
     lbCardImgRef.dataset.index = lbCurrentIdx;
@@ -2758,12 +2891,60 @@ const io = ("IntersectionObserver" in window)
 
 const fine = window.matchMedia && window.matchMedia("(hover:hover)").matches;
 const grid = document.getElementById("grid");
+const paginationEl = document.getElementById("catalogPagination");
+const catalogFiltersEl = document.getElementById("catalogFilters");
 
-function renderProducts(filter = "all") {
+const ITEMS_PER_PAGE = 6;
+let currentFilter = "all";
+let currentPage = 1;
+
+function renderPagination(totalItems, totalPages, startIdx, shownCount) {
+  if (!paginationEl) return;
+  if (totalPages <= 1) {
+    paginationEl.hidden = true;
+    paginationEl.innerHTML = "";
+    return;
+  }
+
+  paginationEl.hidden = false;
+  let buttonsHtml = `
+    <button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""} aria-label="Página anterior">← Anterior</button>
+  `;
+
+  for (let p = 1; p <= totalPages; p++) {
+    buttonsHtml += `
+      <button type="button" class="page-btn${p === currentPage ? " active" : ""}" data-page="${p}" ${p === currentPage ? 'aria-current="page"' : ""}>${p}</button>
+    `;
+  }
+
+  buttonsHtml += `
+    <button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""} aria-label="Próxima página">Próxima →</button>
+  `;
+
+  paginationEl.innerHTML = `
+    <div class="page-controls">${buttonsHtml}</div>
+    <span class="page-info">Página ${currentPage} de ${totalPages} • Mostrando ${startIdx + 1}–${startIdx + shownCount} de ${totalItems} produtos</span>
+  `;
+
+  paginationEl.querySelectorAll(".page-btn:not(:disabled)").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetPage = Number(btn.dataset.page);
+      if (targetPage === currentPage) return;
+      renderProducts(currentFilter, targetPage, true);
+    });
+  });
+}
+
+function renderProducts(filter = "all", page = 1, shouldScroll = false) {
+  currentFilter = filter;
   grid.innerHTML = "";
   const list = PRODUCTS.filter(p => filter === "all" || p.cat === filter);
 
   if (list.length === 0) {
+    if (paginationEl) {
+      paginationEl.hidden = true;
+      paginationEl.innerHTML = "";
+    }
     const isBox = filter === "camabox";
     const title = isBox ? "Cama Box Baú &amp; Cama Box Acoplado" : "Colchões de Molas Ensacadas";
     const desc = isBox
@@ -2798,7 +2979,12 @@ function renderProducts(filter = "all") {
     return;
   }
 
-  list.forEach((p, i) => {
+  const totalPages = Math.ceil(list.length / ITEMS_PER_PAGE);
+  currentPage = Math.min(Math.max(1, page), totalPages);
+  const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+  const pageItems = list.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+  pageItems.forEach((p, i) => {
     const defaultSize = p.sizes[0];
     const slug = p.n.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const card = document.createElement("article");
@@ -2819,7 +3005,7 @@ function renderProducts(filter = "all") {
     if (imagesList.length > 0) {
       artContent = `
         <button type="button" class="seta seta-esq" aria-label="Imagem anterior">&#10094;</button>
-        <img src="${imagesList[0]}" alt="${p.n} MFC Confort Flex Anápolis" class="imagem-ativa" data-index="0" loading="lazy" decoding="async">
+        <img src="${encodeURI(imagesList[0])}" alt="${p.n} MFC Confort Flex Anápolis" class="imagem-ativa" data-index="0" loading="lazy" decoding="async">
         <button type="button" class="seta seta-dir" aria-label="Próxima imagem">&#10095;</button>
       `;
     } else {
@@ -2858,7 +3044,7 @@ function renderProducts(filter = "all") {
         if (nextIdx >= imagesList.length) nextIdx = 0;
         if (nextIdx < 0) nextIdx = imagesList.length - 1;
         imgElement.dataset.index = nextIdx;
-        imgElement.src = imagesList[nextIdx];
+        imgElement.src = encodeURI(imagesList[nextIdx]);
         const preloadNext = (nextIdx + 1) % imagesList.length;
         preloadImage(imagesList[preloadNext]);
       };
@@ -2921,6 +3107,14 @@ function renderProducts(filter = "all") {
     }
     grid.appendChild(card);
   });
+
+  renderPagination(list.length, totalPages, startIdx, pageItems.length);
+
+  if (shouldScroll && catalogFiltersEl) {
+    const targetTop = catalogFiltersEl.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - 96;
+    window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+  }
+
   setTimeout(cacheMetrics, 100);
 }
 
@@ -2930,7 +3124,7 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    renderProducts(btn.dataset.filter);
+    renderProducts(btn.dataset.filter, 1, false);
   });
 });
 
